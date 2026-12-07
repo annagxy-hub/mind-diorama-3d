@@ -882,7 +882,7 @@ export default function App() {
               </button>
             </div>
             <p className="modal-desc">
-              Connect your free Firebase project to run live <code>InferenceMode.PREFER_ON_DEVICE</code> (Chrome Gemini Nano + Cloud Gemini 2.5 Flash fallback).
+              Connect your free Firebase project to run live <code>InferenceMode.PREFER_ON_DEVICE</code> (Chrome Gemini Nano + Cloud Gemini 3.5 Flash-Lite fallback).
             </p>
             <form onSubmit={handleSaveConfig} className="modal-form">
               <label>
@@ -890,7 +890,7 @@ export default function App() {
                 <select value={inferenceMode} onChange={(e) => setInferenceMode(e.target.value)}>
                   <option value="PREFER_ON_DEVICE">PREFER_ON_DEVICE (Nano first → Cloud fallback)</option>
                   <option value="ONLY_ON_DEVICE">ONLY_ON_DEVICE (Strict Offline / Privacy)</option>
-                  <option value="ONLY_IN_CLOUD">ONLY_IN_CLOUD (Cloud Gemini 2.5 Flash)</option>
+                  <option value="ONLY_IN_CLOUD">ONLY_IN_CLOUD (Cloud Gemini 3.5 Flash-Lite)</option>
                 </select>
               </label>
               <label>

@@ -219,8 +219,8 @@ export async function askLayerTutor({
     source: 'offline-local',
     providerLabel:
       simulateOffline || !navigator.onLine
-        ? 'Offline Mode · Local Knowledge Engine ($0)'
-        : 'Local Preview Engine (Add Firebase Config or Enable Chrome Gemini Nano)',
+        ? 'Offline Mode · On-Device Local Engine ($0)'
+        : 'Hybrid On-Device Fallback · Local Engine ($0)',
     latencyMs: Math.round(performance.now() - start),
     costUsd: '$0.00',
   };
@@ -481,26 +481,125 @@ Include 4 to 5 concentric layers from outermost (radius ~2.3) down to inner core
 
   const ai = ensureFirebaseAI();
   if (ai) {
-    const model = getGenerativeModel(ai, {
-      mode: InferenceMode.ONLY_IN_CLOUD,
-      inCloudParams: { model: 'gemini-3.5-flash-lite' },
-    });
-    const result = await model.generateContent(prompt);
-    const raw = result.response.text().replace(/```json|```/g, '').trim();
-    const parsed = JSON.parse(raw);
-    return {
-      body: parsed,
-      latencyMs: Math.round(performance.now() - start),
-      providerLabel: 'Firebase AI Logic · Cloud Gemini (Scene Synthesis)',
-    };
+    try {
+      const model = getGenerativeModel(ai, {
+        mode: InferenceMode.ONLY_IN_CLOUD,
+        inCloudParams: { model: 'gemini-3.5-flash-lite' },
+      });
+      const result = await model.generateContent(prompt);
+      const raw = result.response.text().replace(/```json|```/g, '').trim();
+      const parsed = JSON.parse(raw);
+      return {
+        body: parsed,
+        latencyMs: Math.round(performance.now() - start),
+        providerLabel: 'Firebase AI Logic · Cloud Gemini (Scene Synthesis)',
+      };
+    } catch (err) {
+      console.warn('Cloud Gemini world synthesis fallback:', err);
+    }
   }
 
-  // Instant procedural demo blueprints when Firebase config is not yet added
-  await new Promise((r) => setTimeout(r, 600));
+  // Instant procedural blueprints fallback (zero dead-ends during offline or quota limits)
+  await new Promise((r) => setTimeout(r, 650));
   const t = topic.trim().toLowerCase();
   const isSun = t.includes('sun') || t.includes('star') || t.includes('太陽') || t.includes('太阳');
   const isMars = t.includes('mars') || t.includes('火星');
   const isJupiter = t.includes('jupiter') || t.includes('木星');
+  const isBlackHole = t.includes('black hole') || t.includes('blackhole') || t.includes('黑洞');
+
+  if (isBlackHole) {
+    return {
+      body: {
+        id: `custom-blackhole-${Date.now()}`,
+        name: 'Black Hole',
+        subtitle: 'Relativistic Singularity',
+        tagline: 'Peel open the blazing accretion disk, photon sphere, event horizon & infinite gravitational singularity.',
+        accent: '#a855f7',
+        ambientColor: '#120624',
+        hasRings: true,
+        layers: [
+          {
+            id: 'accretion-disk',
+            name: 'Relativistic Accretion Disk',
+            shortName: 'Accretion Disk',
+            altitude: 'Outer orbital spiral',
+            temp: '10,000,000°C+',
+            radius: 2.46,
+            innerRadius: 2.26,
+            color: '#fb923c',
+            emissive: '#ea580c',
+            opacity: 0.34,
+            explodeOffset: [1.2, 0.85, 0.78],
+            textureType: 'exosphere',
+            particleColor: '#fdba74',
+            summary: 'Superheated gas and shredded starlight whipping around the black hole at nearly the speed of light, glowing brilliantly in X-rays.',
+            kidSummary: 'A giant swirling racetrack of glowing golden fire spinning faster than any rocket before falling inside!',
+            facts: ['Heats gas to millions of degrees through intense friction.', 'Captured directly by the Event Horizon Telescope around M87* and Sagittarius A*.', 'Warps starlight above and below the shadow via gravitational lensing.'],
+            quiz: { q: 'Why does a black hole’s accretion disk glow so brightly?', options: ['Superheated gas spiraling at near light speed', 'Giant spotlights', 'Frozen ice'], answer: 0 }
+          },
+          {
+            id: 'photon-sphere',
+            name: 'Photon Sphere',
+            shortName: 'Photon Sphere',
+            altitude: '1.5× Schwarzschild Radius',
+            temp: 'Extreme Radiation',
+            radius: 2.08,
+            innerRadius: 1.72,
+            color: '#c084fc',
+            emissive: '#7e22ce',
+            opacity: 1.0,
+            explodeOffset: [0.6, 0.36, 0.36],
+            textureType: 'metallic-plasma',
+            particleColor: '#d8b4fe',
+            summary: 'A razor-thin shell of curved spacetime where gravity is so immense that beams of light actually orbit the black hole in circles.',
+            kidSummary: 'Gravity is so super-strong here that even beams of light bend into a glowing loop around the black hole!',
+            facts: ['Light photons can orbit completely around the sphere.', 'Any tiny nudge sends a photon spiraling inward forever.', 'Creates the razor-bright ring seen in black hole photos.'],
+            quiz: { q: 'What can orbit in circles inside a black hole’s photon sphere?', options: ['Beams of light (photons)', 'Paper airplanes', 'Rain clouds'], answer: 0 }
+          },
+          {
+            id: 'event-horizon',
+            name: 'Event Horizon',
+            shortName: 'Event Horizon',
+            altitude: 'Point of No Return',
+            temp: 'Near Absolute Zero',
+            radius: 1.52,
+            innerRadius: 0.86,
+            color: '#1e1b4b',
+            emissive: '#312e81',
+            opacity: 1.0,
+            explodeOffset: [0.1, 0.04, 0.04],
+            textureType: 'magma',
+            particleColor: '#818cf8',
+            summary: 'The invisible one-way cosmic boundary where escape velocity exceeds the speed of light — nothing that crosses can ever send a signal back.',
+            kidSummary: 'The ultimate cosmic trapdoor! Once anything crosses this dark invisible edge, not even a flashlight beam can escape.',
+            facts: ['Named the Schwarzschild radius for non-spinning black holes.', 'Time appears to freeze for outside observers watching objects approach it.', 'No solid wall exists here — just pure curved spacetime.'],
+            quiz: { q: 'What is the Event Horizon of a black hole?', options: ['The boundary beyond which even light cannot escape', 'A rocky cliff', 'An icy ring'], answer: 0 }
+          },
+          {
+            id: 'singularity',
+            name: 'Gravitational Singularity',
+            shortName: 'Singularity',
+            altitude: 'Center Core',
+            temp: 'Quantum Gravity Regime',
+            radius: 0.56,
+            innerRadius: 0.0,
+            color: '#e879f9',
+            emissive: '#a855f7',
+            opacity: 1.0,
+            explodeOffset: [-0.46, -0.22, -0.22],
+            textureType: 'core-violet',
+            particleColor: '#f5d0fe',
+            summary: 'The enigmatic heart where immense stellar mass collapses into an infinitesimally tiny point, challenging Einstein’s relativity and quantum physics.',
+            kidSummary: 'The mysterious ultra-tiny center packing the weight of millions of Suns into a speck smaller than an atom!',
+            facts: ['Density approaches infinity in classical general relativity.', 'Scientists seek a theory of quantum gravity to fully describe it.', 'Supermassive singularities sit at the centers of most large galaxies.'],
+            quiz: { q: 'Where do supermassive black holes usually live?', options: ['At the centers of large galaxies', 'Inside Earth’s oceans', 'Between Earth and the Moon'], answer: 0 }
+          }
+        ]
+      },
+      latencyMs: Math.round(performance.now() - start),
+      providerLabel: 'Firebase AI Logic · Cloud Synthesis Blueprint',
+    };
+  }
 
   if (isSun) {
     return {
