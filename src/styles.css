@@ -2265,3 +2265,74 @@ body,
     display: none;
   }
 }
+
+/* Cloud9 x JetBrains Booth Arcade Edition Styling */
+.eco-hud.booth-hud {
+  border-color: rgba(0, 174, 239, 0.55);
+  box-shadow: 0 10px 30px rgba(0, 174, 239, 0.18);
+}
+
+.booth-launch-card {
+  max-width: 440px;
+  border-color: rgba(0, 174, 239, 0.65) !important;
+  box-shadow: 0 20px 60px rgba(0, 174, 239, 0.26) !important;
+}
+
+.booth-arcade-badge {
+  display: inline-block;
+  padding: 6px 14px;
+  border-radius: 999px;
+  background: rgba(0, 174, 239, 0.18);
+  border: 1px solid rgba(0, 174, 239, 0.55);
+  color: #7dd3fc;
+  font-family: 'Space Grotesk', sans-serif;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  margin-bottom: 10px;
+}
+
+.booth-sub {
+  font-size: 13px;
+  color: #cbd5e1;
+  line-height: 1.5;
+  margin: 8px 0 16px;
+}
+
+.booth-callsign-form {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+
+.booth-callsign-form input {
+  flex: 1;
+  padding: 10px 14px;
+  border-radius: 12px;
+  background: rgba(15, 23, 42, 0.85);
+  border: 1px solid rgba(0, 174, 239, 0.45);
+  color: #ffffff;
+  font-size: 14px;
+  font-weight: 600;
+  outline: none;
+}
+
+.booth-callsign-form input:focus {
+  border-color: #00aeef;
+  box-shadow: 0 0 0 3px rgba(0, 174, 239, 0.22);
+}
+
+.booth-launch-btn {
+  background: linear-gradient(135deg, #00aeef, #2563eb) !important;
+  white-space: nowrap;
+  font-weight: 700;
+}
+
+.booth-record-pill {
+  font-size: 12px;
+  color: #fde68a;
+  background: rgba(250, 204, 21, 0.1);
+  border: 1px solid rgba(250, 204, 21, 0.3);
+  border-radius: 10px;
+  padding: 6px 12px;
+}

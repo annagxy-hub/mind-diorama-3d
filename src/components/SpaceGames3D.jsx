@@ -24,13 +24,15 @@ function create3DRocket() {
   const fuselage = new THREE.Mesh(new THREE.CylinderGeometry(0.28, 0.32, 1.05, 24), bodyMat);
   rocket.add(fuselage);
 
-  // Red pointed nose cone
-  const redMat = new THREE.MeshStandardMaterial({
-    color: '#ef4444',
-    metalness: 0.25,
-    roughness: 0.3,
+  // Cloud9 Sky-Blue aerodynamic nose cone & fins (100% original geometry)
+  const accentMat = new THREE.MeshStandardMaterial({
+    color: '#00aeef',
+    emissive: '#0284c7',
+    emissiveIntensity: 0.25,
+    metalness: 0.35,
+    roughness: 0.22,
   });
-  const nose = new THREE.Mesh(new THREE.ConeGeometry(0.28, 0.52, 24), redMat);
+  const nose = new THREE.Mesh(new THREE.ConeGeometry(0.28, 0.52, 24), accentMat);
   nose.position.y = 0.78;
   rocket.add(nose);
 
@@ -53,7 +55,7 @@ function create3DRocket() {
   const finGeo = new THREE.BoxGeometry(0.06, 0.42, 0.34);
   for (let i = 0; i < 3; i++) {
     const a = (i / 3) * Math.PI * 2 + Math.PI / 6;
-    const fin = new THREE.Mesh(finGeo, redMat);
+    const fin = new THREE.Mesh(finGeo, accentMat);
     fin.position.set(Math.sin(a) * 0.36, -0.38, Math.cos(a) * 0.36);
     fin.rotation.y = a;
     rocket.add(fin);
@@ -203,13 +205,36 @@ export default function SpaceGames3D({
 
   const getStageDuration = (lv) => 6 + lv * 2; // Lv1: 8s -> Lv2: 10s ... Lv10: 26s!
 
-  const [running, setRunning] = useState(true);
+  const [boothStarted, setBoothStarted] = useState(false);
+  const [callsign, setCallsign] = useState(() => {
+    try {
+      return localStorage.getItem('minddiorama_callsign') || 'SkyPilot';
+    } catch {
+      return 'SkyPilot';
+    }
+  });
+  const [running, setRunning] = useState(false);
   const [altitudeKm, setAltitudeKm] = useState(0);
   const [level, setLevel] = useState(1);
   const [shields, setShields] = useState(1);
   const [timeLeft, setTimeLeft] = useState(getStageDuration(1));
   const [stageCleared, setStageCleared] = useState(false);
   const [finished, setFinished] = useState(false);
+  const bestScore = leaderboard.reduce((mx, r) => Math.max(mx, r.score || 0), 0);
+
+  const handleLaunchBooth = (e) => {
+    if (e) e.preventDefault();
+    const cleanName = callsign.trim() || 'SkyPilot';
+    setCallsign(cleanName);
+    try {
+      localStorage.setItem('minddiorama_callsign', cleanName);
+    } catch {
+      // ignore
+    }
+    setBoothStarted(true);
+    setRunning(true);
+    if (soundEnabled) playCorrectSound();
+  };
 
   // Hybrid AI Personalized Mission Debrief + Interactive Visual Eco-Choice!
   const [aiDebrief, setAiDebrief] = useState(null);
@@ -255,7 +280,7 @@ export default function SpaceGames3D({
   useEffect(() => {
     if (!finished) return;
     if (altitudeKm > 0) {
-      onEcoGameOver?.({ score: altitudeKm, debris: level });
+      onEcoGameOver?.({ score: altitudeKm, debris: level, callsign: callsign.trim() || 'SkyPilot' });
     }
     setAiLoading(true);
     setPickedEcoChoice(null);
@@ -507,6 +532,7 @@ export default function SpaceGames3D({
     setFinished(false);
     setAiDebrief(null);
     setPickedEcoChoice(null);
+    setBoothStarted(true);
     setRunning(true);
   };
 
@@ -514,7 +540,11 @@ export default function SpaceGames3D({
     <div className="canvas-stage">
       <div className="canvas-host" ref={hostRef} />
 
-      <div className="eco-hud">
+      <div className="eco-hud booth-hud">
+        <div className="eco-stat">
+          <span>PILOT</span>
+          <strong>{callsign || 'SkyPilot'}</strong>
+        </div>
         <div className="eco-stat">
           <span>STAGE</span>
           <strong>{level}/10</strong>
@@ -524,8 +554,8 @@ export default function SpaceGames3D({
           <strong>{altitudeKm} km</strong>
         </div>
         <div className="eco-stat">
-          <span>HULL</span>
-          <strong>{shields > 0 ? '🚀 OK' : '💥'}</strong>
+          <span>BEST</span>
+          <strong>{Math.max(bestScore, altitudeKm)} km</strong>
         </div>
         <div className="eco-stat">
           <span>TIME</span>
@@ -533,13 +563,37 @@ export default function SpaceGames3D({
         </div>
       </div>
 
-      {!finished && !stageCleared && (
+      {/* 3-Second Booth Arcade Attract & Callsign Launch Screen */}
+      {!boothStarted && !finished && !stageCleared && (
+        <div className="bingo-overlay-card booth-launch-card">
+          <div className="booth-arcade-badge">☁️ SKY&apos;S THE LIMIT · BOOTH ARCADE</div>
+          <h2>3D Eco-Rocket Blitz</h2>
+          <p className="booth-sub">
+            Steer with <strong>Mouse</strong> or <strong>A / D / Arrows</strong> · Dodge tumbling satellites &amp; boosters across 10 accelerating stages!
+          </p>
+          <form className="booth-callsign-form" onSubmit={handleLaunchBooth}>
+            <input
+              type="text"
+              maxLength={14}
+              placeholder="Enter Pilot Callsign..."
+              value={callsign}
+              onChange={(e) => setCallsign(e.target.value)}
+            />
+            <button type="submit" className="btn-primary booth-launch-btn">
+              🚀 LAUNCH FLIGHT
+            </button>
+          </form>
+          <div className="booth-record-pill">🏆 Current Booth Record: <strong>{bestScore} km</strong> · 1 Hit = Mission Over</div>
+        </div>
+      )}
+
+      {boothStarted && !finished && !stageCleared && (
         <div className="eco-tip-bar">{getZoneTip(level)}</div>
       )}
 
-      {!finished && !stageCleared && (
+      {boothStarted && !finished && !stageCleared && (
         <div className="stage-hint">
-          Move mouse (or A / D / Arrows) to dodge satellites, boosters & asteroids · 1 Hit = Mission Over
+          Move mouse (or A / D / Arrows) to dodge satellites, boosters &amp; asteroids · 1 Hit = Mission Over
         </div>
       )}
 

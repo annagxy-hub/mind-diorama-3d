@@ -190,10 +190,10 @@ export default function App() {
     setMissionMsg(null);
   }, [activeBodyId]);
 
-  const handleEcoGameOver = ({ score }) => {
+  const handleEcoGameOver = ({ score, callsign }) => {
     unlockBadge('rocket');
     const entry = {
-      name: 'You (EcoPilot)',
+      name: callsign || 'SkyPilot',
       score,
       mode: simulateOffline ? 'Offline' : firebaseConfigured ? 'Cloud Sync' : 'Local',
     };
@@ -517,7 +517,7 @@ export default function App() {
           <div className="panel-card">
             <div className="panel-header">
               <Trophy size={15} />
-              <span>Eco-Rocket Leaderboard</span>
+              <span>Booth Arcade Leaderboard</span>
             </div>
             <div className="lb-list">
               {leaderboard.map((row, idx) => (

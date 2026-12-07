@@ -1,8 +1,9 @@
 # MindDiorama 🐾🌌 — Naked-Eye 3D Space Explorer & Eco-Rocket (Firebase Hybrid AI)
 
-> Built for **#BuildHybridAI 2026** (Google / Firebase).  
-> **Live Demo:** https://mind-diorama-3d.web.app  
-> An offline-ready, headset-free 3D space science & orbital sustainability playground guided by **Astro-Cai**, powered by **Firebase AI Logic Hybrid Inference** (`InferenceMode.PREFER_ON_DEVICE`, `ONLY_ON_DEVICE`, `ONLY_IN_CLOUD`).
+> Built for **Cloud9 x JetBrains: Sky's The Limit Hackathon 2026** (Category 3: Event Mini Game + Bonus Prize: Best AI-Powered Workflow Story).  
+> **Live Booth Demo:** https://mind-diorama-3d.web.app  
+> **AI + JetBrains Case Study:** [AI_WORKFLOW.md](./AI_WORKFLOW.md) · **License:** [MIT](./LICENSE)  
+> A 3-second-pickup naked-eye 3D space arcade & booth mini-game featuring a 10-stage 3D Eco-Rocket Blitz with live callsign leaderboard, PBR 3D cutaway planets, and **Astro-Cai** powered by offline-ready **Firebase AI Logic Hybrid Inference**.
 
 ## ✨ Highlights
 1. **Naked-Eye 3D Solar System Breakout Opening**: 8 photorealistic Solar System planets orbiting on multi-layered 3D paths inside a recessed obsidian window on a bright studio stage—click any planet to trigger a 2-wave 3D camera-lens breakout with real cast drop shadows and hyperspace audio.
