@@ -5,4 +5,5 @@ dist
 firebase-debug.log
 *.log
 *.mp4
+YOUTUBE_UPLOAD_COPY.txt
 .DS_Store
